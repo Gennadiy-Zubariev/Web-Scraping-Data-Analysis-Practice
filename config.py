@@ -35,7 +35,6 @@ HEADERS = {
 }
 REQUEST_TIMEOUT = 20         # seconds
 MAX_CONCURRENT_REQUESTS = 5  # be polite to the site
-MAX_RETRIES = 3
 
 # ---------------------------------------------------------------------------
 # Technologies to search for in vacancy descriptions
