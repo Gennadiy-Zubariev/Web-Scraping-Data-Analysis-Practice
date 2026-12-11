@@ -1,8 +1,10 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import pandas as pd
 
 
-def save_bar_chart(counts: pd.Series, title: str, path) -> None:
+def save_bar_chart(counts: pd.Series, title: str, path: Path) -> None:
     counts = counts[counts > 0].sort_values(ascending=False)
 
     fig, ax = plt.subplots(figsize=(14, 6))
@@ -18,7 +20,9 @@ def save_bar_chart(counts: pd.Series, title: str, path) -> None:
     plt.close(fig)
 
 
-def save_history_chart(history: pd.DataFrame, path, top: int = 8) -> None:
+def save_history_chart(
+    history: pd.DataFrame, path: Path, top: int = 8
+) -> None:
     latest = history.iloc[-1].sort_values(ascending=False)
     top_technologies = latest.index[:top]
 

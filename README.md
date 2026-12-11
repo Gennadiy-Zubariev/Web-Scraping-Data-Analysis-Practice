@@ -42,7 +42,7 @@ scraper/  ──►  data/vacancies_YYYY-MM-DD.csv  ──►  analysis/  ──
    and then the "More vacancies" endpoint (`POST /vacancies/xhr-load/`) until all vacancies
    are collected. No browser and no login: only public pages.
 2. Loads all vacancy pages concurrently with `httpx` + `asyncio`
-   (limited to 5 simultaneous connections, to be polite to the site).
+   (at most 5 requests at a time via `asyncio.Semaphore`, to be polite to the site).
 3. Parses every page with BeautifulSoup and saves the raw data to `data/vacancies_YYYY-MM-DD.csv`.
 
 **Analysis** (`analysis/`)
@@ -99,6 +99,13 @@ python -m analysis.run           # only analysis of the already scraped data
 
 Run `python main.py` regularly (e.g. once a week) to accumulate history.
 Running it again on the same day overwrites that day's data and charts.
+If a listing page cannot be loaded or no vacancies are collected, scraping stops
+with an error and the existing CSV is left untouched. Single vacancies that fail
+to load or parse are skipped with a message.
+
+`analysis` always works with the newest CSV in `data/` and saves the charts into
+a folder named after that CSV's date, so re-running only the analysis later
+does not mix up dates.
 
 To explore the data interactively:
 

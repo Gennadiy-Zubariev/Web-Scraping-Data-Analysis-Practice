@@ -16,22 +16,26 @@ from scraper.models import Vacancy
 from scraper.scraper_dou import get_vacancy_urls, parse_vacancy
 
 
+async def fetch(
+    client: httpx.AsyncClient, semaphore: asyncio.Semaphore, url: str
+) -> httpx.Response:
+    async with semaphore:
+        return await client.get(url)
+
+
 async def scrape() -> list[Vacancy]:
     vacancies = []
-    limits = httpx.Limits(max_connections=MAX_CONCURRENT_REQUESTS)
+    semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
     async with httpx.AsyncClient(
-        headers=HEADERS, timeout=REQUEST_TIMEOUT, limits=limits
+        headers=HEADERS, timeout=REQUEST_TIMEOUT
     ) as client:
         for experience in EXPERIENCE_LEVELS:
-            try:
-                urls = await get_vacancy_urls(client, experience)
-            except (httpx.HTTPError, ValueError) as error:
-                print(f"Skipped level {experience}: {error}")
-                continue
+            urls = await get_vacancy_urls(client, experience)
 
             responses = await asyncio.gather(
-                *(client.get(url) for url in urls), return_exceptions=True
+                *(fetch(client, semaphore, url) for url in urls),
+                return_exceptions=True,
             )
 
             for url, response in zip(urls, responses):
@@ -67,7 +71,14 @@ def save_to_csv(vacancies: list[Vacancy]) -> None:
 
 
 def main() -> None:
-    vacancies = asyncio.run(scrape())
+    try:
+        vacancies = asyncio.run(scrape())
+    except (httpx.HTTPError, ValueError) as error:
+        raise SystemExit(f"Scraping failed, CSV not saved: {error!r}")
+
+    if not vacancies:
+        raise SystemExit("No vacancies scraped, CSV not saved")
+
     save_to_csv(vacancies)
 
 
