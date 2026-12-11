@@ -19,11 +19,17 @@ def save_bar_chart(counts: pd.Series, title: str, path) -> None:
 
 
 def save_history_chart(history: pd.DataFrame, path, top: int = 8) -> None:
-    top_technologies = history.iloc[-1].sort_values(ascending=False).index[:top]
+    latest = history.iloc[-1].sort_values(ascending=False)
+    top_technologies = latest.index[:top]
 
     fig, ax = plt.subplots(figsize=(12, 6))
     for technology in top_technologies:
-        ax.plot(history.index, history[technology], marker="o", label=technology)
+        ax.plot(
+            history.index,
+            history[technology],
+            marker="o",
+            label=technology,
+        )
 
     ax.set_title(f"Top {top} technologies over time")
     ax.set_ylabel("% of vacancies")

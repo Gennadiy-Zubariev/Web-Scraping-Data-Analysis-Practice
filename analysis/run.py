@@ -1,6 +1,10 @@
 from datetime import date
 
-from analysis.analyzer import count_by_experience, load_history, load_latest_vacancies
+from analysis.analyzer import (
+    count_by_experience,
+    load_history,
+    load_latest_vacancies,
+)
 from analysis.plots import save_bar_chart, save_history_chart
 from config import EXPERIENCE_LEVELS, REPORTS_DIR
 
