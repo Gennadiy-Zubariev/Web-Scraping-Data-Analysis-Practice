@@ -5,9 +5,10 @@ import pandas as pd
 from config import DATA_DIR, EXPERIENCE_LEVELS, TECHNOLOGIES
 
 
-def load_latest_vacancies() -> pd.DataFrame:
+def load_latest_vacancies() -> tuple[pd.DataFrame, str]:
     path = max(DATA_DIR.glob("vacancies_*.csv"))
-    return pd.read_csv(path)
+    scraped_date = path.stem.removeprefix("vacancies_")
+    return pd.read_csv(path), scraped_date
 
 
 def count_technologies(vacancies: pd.DataFrame) -> pd.Series:

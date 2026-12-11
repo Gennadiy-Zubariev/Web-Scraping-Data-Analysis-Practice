@@ -1,5 +1,3 @@
-from datetime import date
-
 from analysis.analyzer import (
     count_by_experience,
     load_history,
@@ -10,10 +8,10 @@ from config import EXPERIENCE_LEVELS, REPORTS_DIR
 
 
 def main() -> None:
-    vacancies = load_latest_vacancies()
+    vacancies, scraped_date = load_latest_vacancies()
     table = count_by_experience(vacancies)
 
-    report_dir = REPORTS_DIR / str(date.today())
+    report_dir = REPORTS_DIR / scraped_date
     report_dir.mkdir(parents=True, exist_ok=True)
 
     save_bar_chart(
