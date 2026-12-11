@@ -9,5 +9,3 @@ class Vacancy:
     salary: str | None
     experience: str
     description: str
-
-

@@ -17,7 +17,10 @@ def count_technologies(vacancies: pd.DataFrame) -> pd.Series:
     for technology, patterns in TECHNOLOGIES.items():
         counts[technology] = 0
         for text in texts:
-            if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
+            if any(
+                re.search(pattern, text, re.IGNORECASE)
+                for pattern in patterns
+            ):
                 counts[technology] += 1
 
     return pd.Series(counts).sort_values(ascending=False)
@@ -37,6 +40,7 @@ def load_history() -> pd.DataFrame:
     for path in sorted(DATA_DIR.glob("vacancies_*.csv")):
         vacancies = pd.read_csv(path)
         scraped_date = path.stem.removeprefix("vacancies_")
-        history[scraped_date] = count_technologies(vacancies) / len(vacancies) * 100
+        counts = count_technologies(vacancies)
+        history[scraped_date] = counts / len(vacancies) * 100
 
     return pd.DataFrame(history).T
