@@ -1,6 +1,7 @@
 import httpx
 from bs4 import BeautifulSoup
 from config import FIRST_PAGE_SIZE, XHR_URL, CATEGORY, BASE_URL
+from scraper.models import Vacancy
 
 
 def parse_vacancy_urls(html: str) -> list[str]:
@@ -34,3 +35,25 @@ async def vacancy_urls(client: httpx.AsyncClient, experience: str) -> list[str]:
             last = result["last"]
 
     return list(dict.fromkeys(urls))
+
+
+def parse_vacancy(html: str, url: str, experience: str) -> Vacancy:
+    soup = BeautifulSoup(html, "lxml")
+
+    title = soup.select_one("h1.g-h2").get_text(strip=True)
+
+    salary_tag = soup.select_one(".salary")
+    salary = salary_tag.get_text(strip=True) if salary_tag else None
+
+    description = soup.select_one(".b-typo.vacancy-section").get_text(" ", strip=True)
+
+    vacancy_id = int(url.rstrip("/").split("/")[-1])
+
+    return Vacancy(
+        id=vacancy_id,
+        url=url,
+        title=title,
+        salary=salary,
+        experience=experience,
+        description=description,
+    )
