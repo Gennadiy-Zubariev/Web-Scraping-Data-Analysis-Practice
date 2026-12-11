@@ -30,3 +30,13 @@ def count_by_experience(vacancies: pd.DataFrame) -> pd.DataFrame:
         table[experience] = count_technologies(level_vacancies)
 
     return pd.DataFrame(table).sort_values("all", ascending=False)
+
+
+def load_history() -> pd.DataFrame:
+    history = {}
+    for path in sorted(DATA_DIR.glob("vacancies_*.csv")):
+        vacancies = pd.read_csv(path)
+        scraped_date = path.stem.removeprefix("vacancies_")
+        history[scraped_date] = count_technologies(vacancies) / len(vacancies) * 100
+
+    return pd.DataFrame(history).T

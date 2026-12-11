@@ -39,6 +39,10 @@ def save_to_csv(vacancies: list[Vacancy]) -> None:
     print(f"Saved {len(vacancies)} vacancies to {path}")
 
 
-if __name__ == "__main__":
+def main() -> None:
     vacancies = asyncio.run(scrape())
     save_to_csv(vacancies)
+
+
+if __name__ == "__main__":
+    main()

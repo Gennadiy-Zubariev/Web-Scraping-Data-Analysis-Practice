@@ -43,9 +43,13 @@ def parse_vacancy(html: str, url: str, experience: str) -> Vacancy:
     title = soup.select_one("h1.g-h2").get_text(strip=True)
 
     salary_tag = soup.select_one(".salary")
-    salary = salary_tag.get_text(strip=True) if salary_tag else None
+    salary = salary_tag.get_text(
+        strip=True
+    ).replace("\xa0", " ") if salary_tag else None
 
-    description = soup.select_one(".b-typo.vacancy-section").get_text(" ", strip=True)
+    description = soup.select_one(
+        ".b-typo.vacancy-section"
+    ).get_text(" ", strip=True).replace("\xa0", " ")
 
     vacancy_id = int(url.rstrip("/").split("/")[-1])
 
